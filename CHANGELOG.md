@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- `.github/dependabot.yaml`: weekly Dependabot version updates for GitHub Actions (one grouped PR)
+  with a 7-day cooldown, next to the existing pip entry. The `qte77/.github` `lint-md-links.yml` pin
+  is listed in `cooldown.exclude` so a new qte77/.github Release does not hold that bump back
+
 ### Changed
 
 - Re-pinned the qte77/.github reusable workflows (`bump-version.yml`, `publish-release.yml`, `tag-release.yml`) from v0.1.2 to the v0.1.3 tag commit: the bump stops when the base branch moved after its checkout (qte77/.github#82); Release notes drop a trailing `---` separator (qte77/.github#84)
