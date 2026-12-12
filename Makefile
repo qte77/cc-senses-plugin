@@ -93,6 +93,7 @@ setup_default_all: setup_dev setup_espeak setup_piper setup_kokoro setup_stt ## 
 	@echo ""
 	@echo "✓ cc-senses-plugin fully installed (default in-process VLM path)."
 	@echo "  /speak /listen /see all ready."
+	@echo "  Note: the default /see model (Moondream2 F16) can be slow on CPU without a GPU (issue #123)."
 
 clean: ## Remove venv + caches (preserves downloaded TTS/STT/VLM models)
 	rm -rf .venv .pytest_cache .ruff_cache .coverage

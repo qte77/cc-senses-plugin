@@ -99,7 +99,7 @@ and the supported-handlers table for full details.
 
 | handler / target | role | total install | license |
 |---|---|---|---|
-| `moondream` (default in-process) | Moondream2 F16, fastest CPU path | ~3.75 GB | Apache 2.0 |
+| `moondream` (default in-process) | Moondream2 F16; slow on CPU without a GPU (#123) | ~3.75 GB | Apache 2.0 |
 | `qwen2.5vl` (in-process alt) | Qwen2.5-VL-3B Q4_K_M, richer output | ~3.27 GB | Apache 2.0 |
 | `qwen3vl` (llamaserver opt-in) | Qwen3-VL-2B Q4_K_M + Q8 mmproj | ~1.55 GB | Apache 2.0 |
 | `smolvlm` (llamaserver opt-in) | SmolVLM-500M Q8 + Q8 mmproj | 546 MB | Apache 2.0 |

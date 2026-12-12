@@ -113,12 +113,14 @@ Manual control via Makefile targets: `make vlm_server_status` / `vlm_server_stop
 
 BLAKE3 frame cache: unchanged screen + same template = 0 VLM calls.
 Cold start: 3-5 s (model load). Warm page cache: 1-2 s. In-process reuse: 200-500 ms.
+These figures predate the Moondream2 F16 default and have not been re-measured for it. One report
+on a laptop CPU without a GPU saw `/see` on the F16 default stay unresponsive for over 60 s (#123).
 
 ### Supported VLM models (llama-cpp-python handlers)
 
 | handler_name | llama_cpp class | Model family | Total install |
 |---|---|---|---|
-| `moondream` (default) | `MoondreamChatHandler` | Moondream2 (F16, fastest CPU path) | ~3.75 GB |
+| `moondream` (default) | `MoondreamChatHandler` | Moondream2 (F16; slow on CPU without a GPU, see #123) | ~3.75 GB |
 | `qwen2.5vl` | `Qwen25VLChatHandler` | Qwen2.5-VL-3B (Q4_K_M, richer output) | ~3.27 GB |
 | `llava15` | `Llava15ChatHandler` | LLaVA 1.5 | — |
 | `llava16` | `Llava16ChatHandler` | LLaVA 1.6 | — |
