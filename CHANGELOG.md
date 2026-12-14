@@ -20,6 +20,12 @@
   `.claude/scripts/statusline.sh` is refreshed from claude-code-plugins 60388b9e: it shows context
   used and the autocompact point, and guards non-numeric input
 - Release workflows (`bump-my-version.yaml`, `tag-release.yaml`, `publish-release.yaml`) re-pinned to the `qte77/.github` v0.1.2 tag commit in tag form (`@aeef158f…  # v0.1.2`), so Dependabot can follow qte77/.github releases (#167). The called files are unchanged except `bump-version`, which gains the optional `scriv_pin` input (not used here).
+- The shared `lint-md-links.yml` workflow is pinned to the qte77/.github v0.1.4 tag commit (#174).
+- GitHub Actions bumped by Dependabot (#171): `actions/checkout` v6.0.2 to v7.0.1,
+  `github/codeql-action` v4.35.4 to v4.39.5, `advanced-security/dismiss-alerts` v2.0.2 to v2.0.3,
+  `qte77/gha-issue-triage` v0.7.1 to v0.7.2.
+- Dev dependency `wcmatch` 10.1 to 11.2 (with `bracex` 2.6 to 3.2.4) in `uv.lock`, pulled in by
+  `bump-my-version` (#161).
 
 ### Security
 
