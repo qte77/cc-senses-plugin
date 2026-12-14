@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-14
+
 ### Added
 
 - `.github/dependabot.yaml`: weekly Dependabot version updates for GitHub Actions (one grouped PR)
