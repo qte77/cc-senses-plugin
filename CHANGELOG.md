@@ -5,7 +5,8 @@
 ### Changed
 
 - `AGENTS.md` is the only agent instruction file: the `CLAUDE.md` link to it is removed. Claude Code loads
-  `AGENTS.md` by itself from 2.1.277 on; an older version loads no project instructions. `.claude/settings.json`
+  `AGENTS.md` by itself from 2.1.281 on in sessions with telemetry off, which this repo's settings make the normal
+  case, and from 2.1.277 on in others; an older version does not load `AGENTS.md`. `.claude/settings.json`
   asks before an edit of `AGENTS.md` and denies edits of `CLAUDE.md`, `CODEX.md` and `GEMINI.md`
 
 ### Fixed
