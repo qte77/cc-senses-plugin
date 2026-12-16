@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 from typing import Protocol
+from urllib.parse import quote
 
 
 class TTSEngine(Protocol):
@@ -59,7 +60,8 @@ _PIPER_MODEL_DIRS = [
     Path(tempfile.gettempdir()) / "piper-models",
 ]
 
-_PIPER_VOICE_RE = re.compile(r"[A-Za-z]{2,3}_[A-Za-z]{2}-[A-Za-z0-9_]+-(?:x_low|low|medium|high)")
+# \w also matches non-ASCII letters (pt_PT-tugão-medium), but no separator, dot or hyphen
+_PIPER_VOICE_RE = re.compile(r"[A-Za-z]{2,3}_[A-Za-z]{2}-\w+-(?:x_low|low|medium|high)")
 _PIPER_HF_BASE = "https://huggingface.co/rhasspy/piper-voices/resolve/main"
 
 
@@ -98,7 +100,8 @@ class PiperEngine:
             lang_short = lang.split("_")[0]  # en
             speaker = parts[1]  # amy
             quality = parts[2]  # medium
-            url = f"{_PIPER_HF_BASE}/{lang_short}/{lang}/{speaker}/{quality}/{onnx_name}"
+            path = quote(f"{lang_short}/{lang}/{speaker}/{quality}/{onnx_name}")
+            url = f"{_PIPER_HF_BASE}/{path}"
             json_url = f"{url}.json"
         else:
             msg = f"Cannot resolve Piper voice: {voice}. Provide full .onnx path."

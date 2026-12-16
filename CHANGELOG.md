@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The published Piper voice `pt_PT-tugão-medium` works by name: the name check accepts letters outside ASCII in
+  the speaker name, and the download URLs are percent-encoded. Path separators, `..` and extra parts are still
+  refused (#177).
+
 ## [0.11.2] - 2026-12-14
 
 ### Added

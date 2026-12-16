@@ -7,7 +7,13 @@ from unittest.mock import patch
 
 import pytest
 
-from cc_tts.engine import EspeakEngine, KokoroEngine, PiperEngine, resolve_engine
+from cc_tts.engine import (
+    _PIPER_HF_BASE,
+    EspeakEngine,
+    KokoroEngine,
+    PiperEngine,
+    resolve_engine,
+)
 
 
 class TestEspeakEngine:
@@ -76,6 +82,10 @@ class TestPiperEngine:
             "en_US/../x-amy-medium",
             "en_US-amy\\medium",
             "en_US-amy-medium\n",
+            "pt_PT-tugão/../x-medium",
+            "pt_PT-tugão..-medium",
+            "pt_PT-tugão-extra-medium",
+            "pt_PT-tugão-medium\n",
         ],
     )
     def test_resolve_model_rejects_path_like_voice(self, voice: str, tmp_path: Path) -> None:
@@ -97,6 +107,21 @@ class TestPiperEngine:
             result = PiperEngine._resolve_model("en_GB-northern_english_male-medium")
         assert result == str(models / "en_GB-northern_english_male-medium.onnx")
         assert mock_get.call_count == 2
+
+    def test_resolve_model_percent_encodes_only_the_urls(self, tmp_path: Path) -> None:
+        models = tmp_path / "models"
+        with (
+            patch("cc_tts.engine._PIPER_MODEL_DIRS", [models]),
+            patch("urllib.request.urlretrieve") as mock_get,
+        ):
+            result = PiperEngine._resolve_model("pt_PT-tugão-medium")
+        name = "pt_PT-tugão-medium.onnx"
+        url = f"{_PIPER_HF_BASE}/pt/pt_PT/tug%C3%A3o/medium/pt_PT-tug%C3%A3o-medium.onnx"
+        assert result == str(models / name)
+        assert [call.args for call in mock_get.call_args_list] == [
+            (url, models / name),
+            (f"{url}.json", models / f"{name}.json"),
+        ]
 
 
 class TestKokoroEngine:
