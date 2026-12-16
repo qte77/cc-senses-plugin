@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `AGENTS.md` is the only agent instruction file: the `CLAUDE.md` link to it is removed. Claude Code loads
+  `AGENTS.md` by itself from 2.1.277 on; an older version loads no project instructions. `.claude/settings.json`
+  asks before an edit of `AGENTS.md` and denies edits of `CLAUDE.md`, `CODEX.md` and `GEMINI.md`
+
 ### Fixed
 
 - The published Piper voice `pt_PT-tugão-medium` works by name: the name check accepts letters outside ASCII in
