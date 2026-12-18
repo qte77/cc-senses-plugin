@@ -9,7 +9,9 @@
 
 ### Changed
 
-- `.github/dependabot.yaml`: version updates once a month instead of once a week; the pip updates come as one grouped PR too
+- `.github/dependabot.yaml`: version updates once a month instead of once a week; the Python updates come as one grouped PR too
+- `.github/dependabot.yaml`: Python updates use the `uv` ecosystem instead of `pip`, which changed only
+  `pyproject.toml` and left `uv.lock` behind
 - `AGENTS.md` is the only agent instruction file: the `CLAUDE.md` link to it is removed. Claude Code loads
   `AGENTS.md` by itself from 2.1.281 on in sessions with telemetry off, which this repo's settings make the normal
   case, and from 2.1.277 on in others; an older version does not load `AGENTS.md`. `.claude/settings.json`
@@ -17,6 +19,10 @@
 
 ### Fixed
 
+- `make` recipes stop at the first failing command (`.SHELLFLAGS := -ec`). Before, `make lint_src` and
+  `make lint_tests`, and so `make validate`, passed when only `ruff format --check` failed.
+  `make plugin_uninstall` still removes the marketplace when the plugin is not installed
+- `validate.yaml` sets `UV_FROZEN`, so `make validate` tests the committed `uv.lock` and cannot re-lock it
 - The published Piper voice `pt_PT-tugão-medium` works by name: the name check accepts letters outside ASCII in
   the speaker name, and the download URLs are percent-encoded. Path separators, `..` and extra parts are still
   refused (#177).

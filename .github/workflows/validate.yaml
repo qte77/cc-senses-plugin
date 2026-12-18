@@ -26,6 +26,8 @@ jobs:
   validate:
     name: make validate
     runs-on: ubuntu-latest
+    env:
+      UV_FROZEN: 1  # `uv run` in the Makefile must test the committed uv.lock, not re-lock it
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

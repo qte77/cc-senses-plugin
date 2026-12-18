@@ -1,5 +1,7 @@
 .SILENT:
 .ONESHELL:
+# -e: stop a recipe at its first failing command. With .ONESHELL alone only the last one counts.
+.SHELLFLAGS := -ec
 .PHONY: \
 	setup setup_dev setup_espeak setup_piper setup_kokoro setup_stt \
 	setup_see setup_see_qwen25 setup_see_qwen3vl setup_see_smolvlm \
@@ -251,8 +253,8 @@ plugin_install_local: ## Install cc-senses-plugin from the local working tree (p
 	@echo "  Then: make run_cc  (try /speak /listen /see in the session)"
 
 plugin_uninstall: ## Remove cc-senses-plugin plugin + local marketplace
-	-claude plugin uninstall cc-senses-plugin
-	-claude plugin marketplace remove cc-senses-plugin --scope project
+	claude plugin uninstall cc-senses-plugin || true
+	claude plugin marketplace remove cc-senses-plugin --scope project || true
 
 plugin_list: ## Show installed Claude Code plugins
 	claude plugin list

@@ -7,6 +7,8 @@
    composite target (setup_all, setup_default_all) that chains `--extra piper`,
    `--extra stt`, `--extra see` would otherwise uninstall each earlier extra and
    the dev tools from setup_dev.
+3. A recipe stops at its first failing command. `.ONESHELL` runs the whole recipe
+   in one shell, which without `-e` reports only the last command's result.
 
 All other Makefile assertions (target exists, dry-run succeeds, .PHONY shape)
 are either trivial smoke checks or are subsumed by the setup_models test suite.
@@ -14,8 +16,12 @@ are either trivial smoke checks or are subsumed by the setup_models test suite.
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
 from pathlib import Path
+
+import pytest
 
 from cc_vlm.setup_models import load_models
 
@@ -46,3 +52,38 @@ def test_single_extra_syncs_are_inexact() -> None:
         "`uv sync --extra X` is exact and uninstalls other extras when targets are "
         f"chained; add --inexact: {exact}"
     )
+
+
+def _run_make(
+    target: str, stub: str, script: str, tmp_path: Path
+) -> subprocess.CompletedProcess[str]:
+    """Run a real recipe with one tool replaced by a shell script."""
+    tool = tmp_path / stub
+    tool.write_text(f"#!/bin/sh\n{script}\n", encoding="utf-8")
+    tool.chmod(0o755)
+    # `make validate` runs these tests: do not hand its flags down to the inner make.
+    env = {k: v for k, v in os.environ.items() if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}}
+    env["PATH"] = f"{tmp_path}{os.pathsep}{env['PATH']}"
+    return subprocess.run(  # noqa: S603
+        ["make", target],  # noqa: S607
+        cwd=REPO_ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+@pytest.mark.parametrize("target", ["lint_src", "lint_tests"])
+def test_lint_fails_when_only_the_format_check_fails(target: str, tmp_path: Path) -> None:
+    result = _run_make(target, "uv", 'case "$*" in *"ruff format"*) exit 1 ;; esac', tmp_path)
+    assert result.returncode != 0, f"a failing `ruff format --check` passed `make {target}`"
+
+
+def test_plugin_uninstall_removes_the_marketplace_when_the_plugin_is_not_installed(
+    tmp_path: Path,
+) -> None:
+    log = tmp_path / "calls.log"
+    result = _run_make("plugin_uninstall", "claude", f'echo "$*" >> "{log}"; exit 1', tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert "plugin marketplace remove cc-senses-plugin" in log.read_text(encoding="utf-8")
