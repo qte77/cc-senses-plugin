@@ -23,6 +23,8 @@
   `make lint_tests`, and so `make validate`, passed when only `ruff format --check` failed.
   `make plugin_uninstall` still removes the marketplace when the plugin is not installed
 - `validate.yaml` sets `UV_FROZEN`, so `make validate` tests the committed `uv.lock` and cannot re-lock it
+- `make test` no longer downloads the Piper and Kokoro voice models (about 415 MB) into the home folder: three
+  tests in `tests/test_engine.py` now use empty model files and fail if the code tries a download
 - The published Piper voice `pt_PT-tugão-medium` works by name: the name check accepts letters outside ASCII in
   the speaker name, and the download URLs are percent-encoded. Path separators, `..` and extra parts are still
   refused (#177).

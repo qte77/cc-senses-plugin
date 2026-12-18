@@ -2,18 +2,48 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
 from cc_tts.engine import (
+    _KOKORO_RELEASE_BASE,
     _PIPER_HF_BASE,
     EspeakEngine,
     KokoroEngine,
     PiperEngine,
     resolve_engine,
 )
+
+
+@pytest.fixture
+def no_download() -> Iterator[None]:
+    """Fail a test that tries to fetch a model (hundreds of MB, into the user's home)."""
+    with patch("urllib.request.urlretrieve", side_effect=AssertionError("model download")):
+        yield
+
+
+@pytest.fixture
+def piper_model(tmp_path: Path, no_download: None) -> Iterator[Path]:
+    """Piper's default voice as an already installed, empty model file."""
+    model = tmp_path / "piper-models" / "en_US-amy-medium.onnx"
+    model.parent.mkdir()
+    model.touch()
+    with patch("cc_tts.engine._PIPER_MODEL_DIRS", [model.parent]):
+        yield model
+
+
+@pytest.fixture
+def kokoro_models(tmp_path: Path, no_download: None) -> Iterator[Path]:
+    """Folder with Kokoro's two model files, installed and empty."""
+    models = tmp_path / "kokoro-models"
+    models.mkdir()
+    for name in ("kokoro-v1.0.onnx", "voices-v1.0.bin"):
+        (models / name).touch()
+    with patch("cc_tts.engine._KOKORO_MODEL_DIR", models):
+        yield models
 
 
 class TestEspeakEngine:
@@ -66,13 +96,15 @@ class TestPiperEngine:
     @patch("subprocess.run")
     @patch("shutil.which", return_value="/usr/bin/piper")
     def test_synthesize_pipes_text(
-        self, mock_which: object, mock_run: object, tmp_path: Path
+        self, mock_which: object, mock_run: object, tmp_path: Path, piper_model: Path
     ) -> None:
         out = str(tmp_path / "out.wav")
         engine = PiperEngine()
         engine.synthesize("hello", out)
         mock_run.assert_called_once()  # type: ignore[union-attr]
         assert mock_run.call_args.kwargs.get("input") == b"hello"  # type: ignore[union-attr]
+        cmd = mock_run.call_args[0][0]  # type: ignore[union-attr]
+        assert cmd[cmd.index("--model") + 1] == str(piper_model)
 
     @pytest.mark.parametrize(
         "voice",
@@ -139,7 +171,7 @@ class TestKokoroEngine:
     @patch("subprocess.run")
     @patch("shutil.which", return_value="/usr/bin/kokoro-tts")
     def test_synthesize_writes_to_file(
-        self, mock_which: object, mock_run: object, tmp_path: Path
+        self, mock_which: object, mock_run: object, tmp_path: Path, kokoro_models: Path
     ) -> None:
         out = str(tmp_path / "out.wav")
         engine = KokoroEngine()
@@ -148,11 +180,13 @@ class TestKokoroEngine:
         cmd = mock_run.call_args[0][0]  # type: ignore[union-attr]
         assert cmd[0] == "kokoro-tts"
         assert out in cmd
+        assert cmd[cmd.index("--model") + 1] == str(kokoro_models / "kokoro-v1.0.onnx")
+        assert cmd[cmd.index("--voices") + 1] == str(kokoro_models / "voices-v1.0.bin")
 
     @patch("subprocess.run")
     @patch("shutil.which", return_value="/usr/bin/kokoro-tts")
     def test_synthesize_ignores_piper_voice(
-        self, mock_which: object, mock_run: object, tmp_path: Path
+        self, mock_which: object, mock_run: object, tmp_path: Path, kokoro_models: Path
     ) -> None:
         out = str(tmp_path / "out.wav")
         engine = KokoroEngine()
@@ -160,6 +194,14 @@ class TestKokoroEngine:
         cmd = mock_run.call_args[0][0]  # type: ignore[union-attr]
         assert "en_US-amy-medium" not in cmd
         assert "af_sarah" in cmd
+
+    def test_ensure_models_downloads_only_missing_files(self, tmp_path: Path) -> None:
+        (tmp_path / "kokoro-v1.0.onnx").touch()
+        with patch("urllib.request.urlretrieve") as mock_get:
+            assert KokoroEngine._ensure_models(tmp_path) == tmp_path
+        mock_get.assert_called_once_with(
+            f"{_KOKORO_RELEASE_BASE}/voices-v1.0.bin", tmp_path / "voices-v1.0.bin"
+        )
 
 
 class TestResolveEngine:
