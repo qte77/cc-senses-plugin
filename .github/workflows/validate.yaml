@@ -1,0 +1,37 @@
+name: validate
+
+# Runs the same checks as `make validate` locally: ruff, pyright and pytest. The paths cover everything the
+# tests read, and uv.lock, so that a Dependabot update is installed and tested before it is merged.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".claude-plugin/**"
+      - ".github/workflows/validate.yaml"
+      - "hooks/**"
+      - "skills/**"
+      - "src/**"
+      - "tests/**"
+      - "Makefile"
+      - "pyproject.toml"
+      - "uv.lock"
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: make validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: "3.11"  # the lowest version pyproject.toml allows
+      - run: uv sync --frozen --all-extras
+      - run: make validate
