@@ -4,6 +4,7 @@
 
 ### Changed
 
+- `.github/dependabot.yaml`: version updates once a month instead of once a week; the pip updates come as one grouped PR too
 - `AGENTS.md` is the only agent instruction file: the `CLAUDE.md` link to it is removed. Claude Code loads
   `AGENTS.md` by itself from 2.1.281 on in sessions with telemetry off, which this repo's settings make the normal
   case, and from 2.1.277 on in others; an older version does not load `AGENTS.md`. `.claude/settings.json`
