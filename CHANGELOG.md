@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- `.github/workflows/validate.yaml`: runs `make validate` (ruff, pyright, pytest) on Python 3.11 for pull requests
+  that change code, tests, plugin files, `pyproject.toml` or `uv.lock`, and on every push to `main` (#185)
+
 ### Changed
 
 - `.github/dependabot.yaml`: version updates once a month instead of once a week; the pip updates come as one grouped PR too
