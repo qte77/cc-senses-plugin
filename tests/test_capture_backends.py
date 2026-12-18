@@ -143,7 +143,7 @@ def test_auto_falls_through_to_next_backend(monkeypatch: pytest.MonkeyPatch) -> 
 def test_all_backends_failing_reports_each(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(capture.shutil, "which", lambda _n: None)
     with (
-        patch("cc_vlm.capture.mss.mss", side_effect=RuntimeError("XGetImage() failed")),
+        patch("cc_vlm.capture.mss.MSS", side_effect=RuntimeError("XGetImage() failed")),
         pytest.raises(RuntimeError, match=r"mss: XGetImage\(\) failed"),
     ):
         ScreenCapture().grab()
@@ -154,7 +154,7 @@ def test_override_does_not_fall_back(monkeypatch: pytest.MonkeyPatch) -> None:
     error = subprocess.CalledProcessError(1, ["scrot"])
     with (
         patch.object(capture.subprocess, "run", side_effect=error),
-        patch("cc_vlm.capture.mss.mss") as mss_cls,
+        patch("cc_vlm.capture.mss.MSS") as mss_cls,
         pytest.raises(RuntimeError, match="scrot"),
     ):
         ScreenCapture("scrot").grab()

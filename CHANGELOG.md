@@ -12,6 +12,8 @@
 - `.github/dependabot.yaml`: version updates once a month instead of once a week; the Python updates come as one grouped PR too
 - `.github/dependabot.yaml`: Python updates use the `uv` ecosystem instead of `pip`, which changed only
   `pyproject.toml` and left `uv.lock` behind
+- `/see` needs `mss` 10.2.0 or newer and calls `mss.MSS()`, because 10.2.0 deprecates `mss.mss()`. That
+  version also leaves the type of `with mss.MSS() as ...` unknown, which made `make type_check` fail
 - `AGENTS.md` is the only agent instruction file: the `CLAUDE.md` link to it is removed. Claude Code loads
   `AGENTS.md` by itself from 2.1.281 on in sessions with telemetry off, which this repo's settings make the normal
   case, and from 2.1.277 on in others; an older version does not load `AGENTS.md`. `.claude/settings.json`
