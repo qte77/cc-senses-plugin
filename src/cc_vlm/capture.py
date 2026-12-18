@@ -93,7 +93,8 @@ def _grab_native(name: str) -> Image.Image:
 
 def _grab_mss(monitor: int) -> Image.Image:
     # mss treats monitor 0 as the all-monitor composite; prefer the primary.
-    with mss.mss() as sct:
+    sct = mss.MSS()  # not `with ... as sct`: mss 10.2.0 leaves that type unknown to pyright
+    with sct:
         mon_index = monitor if monitor > 0 else 1
         if mon_index >= len(sct.monitors):
             mon_index = 1
