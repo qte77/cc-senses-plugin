@@ -30,6 +30,9 @@
 - The published Piper voice `pt_PT-tugão-medium` works by name: the name check accepts letters outside ASCII in
   the speaker name, and the download URLs are percent-encoded. Path separators, `..` and extra parts are still
   refused (#177).
+- `docs/landscape.md` lists Piper as GPL-3.0-or-later, the licence of `piper-tts` 1.9.1 that `uv.lock` pins. It
+  said MIT, the licence of the archived `rhasspy/piper` repo; the package is now published from
+  `OHF-Voice/piper1-gpl` (#172)
 
 ## [0.11.2] - 2026-12-14
 
