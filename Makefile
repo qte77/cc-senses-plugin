@@ -78,7 +78,7 @@ setup_user: setup setup_kokoro ## End user minimum: package + best local TTS (no
 	@echo "  Try: cc-tts 'hello from claude code'"
 	@echo ""
 	@echo "  Opt-in for more:"
-	@echo "    make setup_stt          # /listen dependencies (sounddevice + default STT engine)"
+	@echo "    make setup_stt          # /listen mic capture (sounddevice); engines: see docs/architecture.md"
 	@echo "    make setup_piper        # alternative TTS (neural VITS, ~60MB)"
 	@echo "    make setup_espeak       # minimal TTS fallback (robotic, zero-config)"
 	@echo "    skills/see/SKILL.md     # /see install guide (llama-cpp-python + GGUF models)"

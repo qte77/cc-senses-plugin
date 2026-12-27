@@ -41,8 +41,8 @@
   CLI needs `moonshine transcribe --wav-path <file>` and prints the lines to stderr. The engine now reads them from
   there, joined into one line, and skips the model download bars and per-line progress rows (#172).
 - `docs/architecture.md` names the packages that provide the STT commands: `moonshine` comes from `moonshine-voice`
-  and `vosk-transcriber` from `vosk`. `make setup_stt` installs neither, and its help no longer says it installs
-  the default engine (#172)
+  and `vosk-transcriber` from `vosk`. `make setup_stt` installs neither, and its help and the `make setup_user`
+  hint no longer say it installs the default engine (#172)
 
 ## [0.11.2] - 2026-12-14
 
