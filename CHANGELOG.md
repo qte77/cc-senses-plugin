@@ -23,6 +23,8 @@
 
 - `make` recipes stop at the first failing command (`.SHELLFLAGS := -ec`). Before, `make lint_src` and
   `make lint_tests`, and so `make validate`, passed when only `ruff format --check` failed.
+  `make smoke_cli` stops too: each check was `<command> && echo ok`, and `-e` does not stop on a failure inside
+  an `&&` list, so only the last module's result counted (#192).
   `make plugin_uninstall` still removes the marketplace when the plugin is not installed
 - `validate.yaml` sets `UV_FROZEN`, so `make validate` tests the committed `uv.lock` and cannot re-lock it
 - `make test` no longer downloads the Piper and Kokoro voice models (about 415 MB) into the home folder: three

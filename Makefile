@@ -226,11 +226,14 @@ smoke_imports: ## Smoke: verify all cc_* modules import cleanly (no external dep
 
 smoke_cli: ## Smoke: verify each module's --help works
 	@echo "--- cc_tts.speak --help"
-	@uv run python -m cc_tts.speak --help > /dev/null && echo "  ok"
+	@uv run python -m cc_tts.speak --help > /dev/null
+	@echo "  ok"
 	@echo "--- cc_stt --help"
-	@uv run python -m cc_stt --help > /dev/null && echo "  ok"
+	@uv run python -m cc_stt --help > /dev/null
+	@echo "  ok"
 	@echo "--- cc_vlm --help"
-	@uv run python -m cc_vlm --help > /dev/null && echo "  ok"
+	@uv run python -m cc_vlm --help > /dev/null
+	@echo "  ok"
 
 smoke: smoke_imports smoke_cli test ## Full smoke: imports + CLIs + test suite
 	@echo ""
