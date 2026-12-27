@@ -53,7 +53,7 @@ setup_piper: ## Install Piper TTS (neural, good quality, ~60MB model)
 setup_kokoro: ## Install Kokoro TTS (best local quality, ~82MB model)
 	uv tool install git+https://github.com/nazdridoy/kokoro-tts
 
-setup_stt: ## Install STT deps (sounddevice + default engine)
+setup_stt: ## Install STT mic capture (sounddevice); engines: see docs/architecture.md
 	uv sync --inexact --extra stt
 
 setup_see: ## Install /see deps + download Moondream2 (default in-process VLM)
@@ -78,7 +78,7 @@ setup_user: setup setup_kokoro ## End user minimum: package + best local TTS (no
 	@echo "  Try: cc-tts 'hello from claude code'"
 	@echo ""
 	@echo "  Opt-in for more:"
-	@echo "    make setup_stt          # /listen dependencies (sounddevice + default STT engine)"
+	@echo "    make setup_stt          # /listen mic capture (sounddevice); engines: see docs/architecture.md"
 	@echo "    make setup_piper        # alternative TTS (neural VITS, ~60MB)"
 	@echo "    make setup_espeak       # minimal TTS fallback (robotic, zero-config)"
 	@echo "    skills/see/SKILL.md     # /see install guide (llama-cpp-python + GGUF models)"
