@@ -27,6 +27,8 @@
   an `&&` list, so only the last module's result counted (#192).
   `make plugin_uninstall` still removes the marketplace when the plugin is not installed
 - `validate.yaml` sets `UV_FROZEN`, so `make validate` tests the committed `uv.lock` and cannot re-lock it
+- `validate.yaml` runs `uv lock --check`, so a change to the dependencies in `pyproject.toml` without a matching
+  `uv.lock` fails. Frozen mode installs the lock as it is and did not catch that (#192)
 - `make test` no longer downloads the Piper and Kokoro voice models (about 415 MB) into the home folder: three
   tests in `tests/test_engine.py` now use empty model files and fail if the code tries a download
 - The published Piper voice `pt_PT-tugão-medium` works by name: the name check accepts letters outside ASCII in
