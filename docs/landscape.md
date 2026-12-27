@@ -39,7 +39,7 @@ for full details (latency, deps, notes).
 |---|---|---|
 | `kokoro` (auto-detect default) | best local quality | Apache 2.0 |
 | `edge-tts` | high quality, requires internet | MIT (client); cloud service |
-| `piper` | neural VITS, ~60 MB voice models | MIT |
+| `piper` | neural VITS, ~60 MB voice models | GPL-3.0-or-later ([`piper-tts` 1.9.1](https://pypi.org/project/piper-tts/1.9.1/), the optional `piper` extra; cc-senses-plugin invokes the `piper` CLI via subprocess) |
 | `espeak` | basic, zero-config fallback | GPL-3.0 (binary; cc-senses-plugin invokes via subprocess) |
 
 ### Tracked
