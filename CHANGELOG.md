@@ -35,6 +35,9 @@
 - `docs/landscape.md` lists Piper as GPL-3.0-or-later, the licence of `piper-tts` 1.9.1 that `uv.lock` pins. It
   said MIT, the licence of the archived `rhasspy/piper` repo; the package is now published from
   `OHF-Voice/piper1-gpl` (#172)
+- The Moonshine engine returns a transcript again. It ran `moonshine <file>` and read stdout. The `moonshine-voice`
+  CLI needs `moonshine transcribe --wav-path <file>` and prints the lines to stderr. The engine now reads them from
+  there, joined into one line, and skips the model download bars and per-line progress rows (#172).
 
 ## [0.11.2] - 2026-12-14
 

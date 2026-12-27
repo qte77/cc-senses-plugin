@@ -49,19 +49,49 @@ class TestMoonshineEngine:
         assert MoonshineEngine().available() is False
 
     @patch("subprocess.run")
-    @patch("shutil.which", return_value="/usr/bin/moonshine")
-    def test_transcribe_returns_text(
-        self, mock_which: object, mock_run: MagicMock, tmp_path: Path
+    def test_transcribe_calls_transcribe_subcommand(
+        self, mock_run: MagicMock, tmp_path: Path
     ) -> None:
-        mock_run.return_value = MagicMock(stdout=b"hello world\n", returncode=0)
+        """moonshine-voice takes the file via `transcribe --wav-path`, not as a bare argument (#172)."""
+        mock_run.return_value = MagicMock(stdout=b"", stderr=b"hello world\n", returncode=0)
         wav = str(tmp_path / "test.wav")
-        engine = MoonshineEngine()
-        result = engine.transcribe(wav)
-        assert result == "hello world"
-        mock_run.assert_called_once()
+        MoonshineEngine().transcribe(wav)
         cmd = mock_run.call_args[0][0]
-        assert cmd[0] == "moonshine"
-        assert wav in cmd
+        assert cmd == ["moonshine", "transcribe", "--wav-path", wav, "--quiet"]
+
+    @patch("subprocess.run")
+    def test_transcribe_reads_lines_from_stderr(self, mock_run: MagicMock, tmp_path: Path) -> None:
+        """The CLI prints each finished line to stderr; they join into one prompt line (#172)."""
+        mock_run.return_value = MagicMock(
+            stdout=b"",
+            stderr=b"It was the best of times.\nIt was the worst of times.\n",
+            returncode=0,
+        )
+        result = MoonshineEngine().transcribe(str(tmp_path / "test.wav"))
+        assert result == "It was the best of times. It was the worst of times."
+
+    @patch("subprocess.run")
+    def test_transcribe_skips_line_progress_rows(self, mock_run: MagicMock, tmp_path: Path) -> None:
+        """Without --quiet the CLI also prints per-chunk progress rows; only finished lines count."""
+        stderr = (
+            b"Line started: \nLine text changed: hello\nLine text changed: hello world\n"
+            b"Line speakers changed: [] hello world\nhello world\n"
+        )
+        mock_run.return_value = MagicMock(stdout=b"", stderr=stderr, returncode=0)
+        result = MoonshineEngine().transcribe(str(tmp_path / "test.wav"))
+        assert result == "hello world"
+
+    @patch("subprocess.run")
+    def test_transcribe_skips_model_download_progress(
+        self, mock_run: MagicMock, tmp_path: Path
+    ) -> None:
+        """On the first run the model download bars share stderr with the transcript."""
+        progress = b"\rencoder.ort:   0%|          | 0.00/90.3M\rencoder.ort: 100%|##########| 90.3M/90.3M\n"
+        mock_run.return_value = MagicMock(
+            stdout=b"", stderr=progress + b"hello world\n", returncode=0
+        )
+        result = MoonshineEngine().transcribe(str(tmp_path / "test.wav"))
+        assert result == "hello world"
 
 
 class TestVoskEngine:

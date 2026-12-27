@@ -6,6 +6,9 @@ import shutil
 import subprocess
 from typing import Protocol
 
+# Progress rows moonshine-voice prints while a line is still changing (without --quiet).
+_MOONSHINE_PROGRESS = ("Line started:", "Line text changed:", "Line speakers changed:")
+
 
 class STTEngine(Protocol):
     """Protocol for speech-to-text engines."""
@@ -29,12 +32,15 @@ class MoonshineEngine:
         return shutil.which("moonshine") is not None
 
     def transcribe(self, audio_path: str) -> str:
+        # moonshine-voice prints each finished line to stderr, not stdout (#172). Model download
+        # bars (tqdm, with \r) and per-chunk progress rows can share that stream; skip them.
         result = subprocess.run(
-            ["moonshine", audio_path],
+            ["moonshine", "transcribe", "--wav-path", audio_path, "--quiet"],
             check=True,
             capture_output=True,
         )
-        return result.stdout.decode().strip()
+        lines = (line.strip() for line in result.stderr.decode().split("\n") if "\r" not in line)
+        return " ".join(line for line in lines if line and not line.startswith(_MOONSHINE_PROGRESS))
 
 
 class VoskEngine:
