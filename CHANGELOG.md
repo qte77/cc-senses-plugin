@@ -23,6 +23,8 @@
 
 - `make` recipes stop at the first failing command (`.SHELLFLAGS := -ec`). Before, `make lint_src` and
   `make lint_tests`, and so `make validate`, passed when only `ruff format --check` failed.
+  `make smoke_cli` stops too: each check was `<command> && echo ok`, and `-e` does not stop on a failure inside
+  an `&&` list, so only the last module's result counted (#192).
   `make plugin_uninstall` still removes the marketplace when the plugin is not installed
 - `validate.yaml` sets `UV_FROZEN`, so `make validate` tests the committed `uv.lock` and cannot re-lock it
 - `validate.yaml` runs `uv lock --check`, so a change to the dependencies in `pyproject.toml` without a matching
@@ -35,6 +37,9 @@
 - `docs/landscape.md` lists Piper as GPL-3.0-or-later, the licence of `piper-tts` 1.9.1 that `uv.lock` pins. It
   said MIT, the licence of the archived `rhasspy/piper` repo; the package is now published from
   `OHF-Voice/piper1-gpl` (#172)
+- The Moonshine engine returns a transcript again. It ran `moonshine <file>` and read stdout. The `moonshine-voice`
+  CLI needs `moonshine transcribe --wav-path <file>` and prints the lines to stderr. The engine now reads them from
+  there, joined into one line, and skips the model download bars and per-line progress rows (#172).
 
 ## [0.11.2] - 2026-12-14
 
