@@ -35,5 +35,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           python-version: "3.11"  # the lowest version pyproject.toml allows
+      # Frozen mode installs uv.lock as it is; this step fails when uv.lock no longer matches pyproject.toml.
+      - run: uv lock --check
       - run: uv sync --frozen --all-extras
       - run: make validate
