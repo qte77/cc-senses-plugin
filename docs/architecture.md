@@ -58,6 +58,10 @@ See `docs/adr/0001-tts-delivery-modes.md` for rationale.
 
 Engine priority (auto-detect order): `moonshine > vosk`
 
+Each engine is a command found on `PATH`: `moonshine` from the PyPI package `moonshine-voice`, and
+`vosk-transcriber` from `vosk`. `make setup_stt` installs only the mic capture (`sounddevice`); install an
+engine package yourself.
+
 ### STT engine comparison
 
 | Engine | Model size | Latency | Language | Notes |

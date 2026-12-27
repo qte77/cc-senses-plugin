@@ -53,7 +53,7 @@ setup_piper: ## Install Piper TTS (neural, good quality, ~60MB model)
 setup_kokoro: ## Install Kokoro TTS (best local quality, ~82MB model)
 	uv tool install git+https://github.com/nazdridoy/kokoro-tts
 
-setup_stt: ## Install STT deps (sounddevice + default engine)
+setup_stt: ## Install STT mic capture (sounddevice); engines: see docs/architecture.md
 	uv sync --inexact --extra stt
 
 setup_see: ## Install /see deps + download Moondream2 (default in-process VLM)
