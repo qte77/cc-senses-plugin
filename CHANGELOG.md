@@ -4,6 +4,8 @@
 
 ### Added
 
+- `.github/workflows/contact-data.yaml`: CI fails when a new commit holds an email address or
+  phone number, in its author, message or added lines
 - `.github/workflows/validate.yaml`: runs `make validate` (ruff, pyright, pytest) on Python 3.11 for pull requests
   that change code, tests, plugin files, `pyproject.toml` or `uv.lock`, and on every push to `main` (#185)
 
