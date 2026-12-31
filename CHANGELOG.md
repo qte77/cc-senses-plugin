@@ -15,6 +15,9 @@
 - `make bump_patch`, `bump_minor` and `bump_major` run `uv lock` after the version change and no longer
   create a commit or tag: review and commit the changed files yourself (#199)
 - `validate.yaml` pins uv to 0.14.0 (#199)
+- `.claude/settings.json` no longer sets `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`:
+  with the user-level `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000` it made
+  compaction fire at about 100K tokens
 - `.github/dependabot.yaml`: version updates once a month instead of once a week; the Python updates come as one grouped PR too
 - `.github/dependabot.yaml`: Python updates use the `uv` ecosystem instead of `pip`, which changed only
   `pyproject.toml` and left `uv.lock` behind
@@ -31,6 +34,9 @@
   moonshine-voice messages no longer end up in it; those two are repeated on stderr instead, so a short
   transcript leaves a trace. Finished lines are bare text, so other output on stderr,
   such as from native libraries, is still not filtered (#199)
+- `.claude/settings.json` names the plugin marketplace `qte77-claude-code-plugins`, the `name` in
+  qte77/claude-code-plugins' `marketplace.json`. The old name `qte77-claude-code-utils` no longer
+  resolves on a fresh machine, so its 10 plugins did not install
 - `make` recipes stop at the first failing command (`.SHELLFLAGS := -ec`). Before, `make lint_src` and
   `make lint_tests`, and so `make validate`, passed when only `ruff format --check` failed.
   `make smoke_cli` stops too: each check was `<command> && echo ok`, and `-e` does not stop on a failure inside
