@@ -1,6 +1,6 @@
 name: validate
 
-# Runs the same checks as `make validate` locally: ruff, pyright and pytest. The paths cover everything the
+# Runs the same checks as `make validate` locally: ruff, pyright, pytest and each CLI's --help. The paths cover everything the
 # tests read, and uv.lock, so that a Dependabot update is installed and tested before it is merged.
 
 on:
@@ -34,8 +34,10 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
+          version: "0.14.0"  # pinned so runs are reproducible; raise it by hand
           python-version: "3.11"  # the lowest version pyproject.toml allows
       # Frozen mode installs uv.lock as it is; this step fails when uv.lock no longer matches pyproject.toml.
-      - run: uv lock --check
+      # `--check` ignores UV_FROZEN and uv warns about it; unset it here so the log does not read as a skip.
+      - run: env -u UV_FROZEN uv lock --check
       - run: uv sync --frozen --all-extras
       - run: make validate

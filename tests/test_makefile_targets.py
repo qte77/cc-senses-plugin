@@ -87,3 +87,19 @@ def test_plugin_uninstall_removes_the_marketplace_when_the_plugin_is_not_install
     result = _run_make("plugin_uninstall", "claude", f'echo "$*" >> "{log}"; exit 1', tmp_path)
     assert result.returncode == 0, result.stderr
     assert "plugin marketplace remove cc-senses-plugin" in log.read_text(encoding="utf-8")
+
+
+def test_validate_fails_when_a_cli_help_fails(tmp_path: Path) -> None:
+    result = _run_make("validate", "uv", 'case "$*" in *"--help"*) exit 1 ;; esac', tmp_path)
+    assert result.returncode != 0, "a broken `--help` entry point passed `make validate`"
+
+
+@pytest.mark.parametrize("part", ["patch", "minor", "major"])
+def test_local_bump_refreshes_the_lockfile(part: str, tmp_path: Path) -> None:
+    log = tmp_path / "calls.log"
+    result = _run_make(f"bump_{part}", "uv", f'echo "$*" >> "{log}"', tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert log.read_text(encoding="utf-8").splitlines() == [
+        f"run bump-my-version bump {part} --no-commit --no-tag",
+        "lock",
+    ]
