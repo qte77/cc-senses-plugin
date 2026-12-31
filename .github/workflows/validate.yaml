@@ -1,7 +1,7 @@
 name: validate
 
-# Runs the same checks as `make validate` locally: ruff, pyright, pytest and each CLI's --help. The paths cover everything the
-# tests read, and uv.lock, so that a Dependabot update is installed and tested before it is merged.
+# Runs the same checks as `make validate` locally: ruff, pyright, pytest and each CLI's --help. The paths cover
+# everything the tests read, and uv.lock, so that a Dependabot update is installed and tested before it is merged.
 
 on:
   pull_request:
