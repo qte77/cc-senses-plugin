@@ -11,6 +11,9 @@
 
 ### Changed
 
+- `.claude/settings.json` no longer sets `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`:
+  with the user-level `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000` it made
+  compaction fire at about 100K tokens
 - `.github/dependabot.yaml`: version updates once a month instead of once a week; the Python updates come as one grouped PR too
 - `.github/dependabot.yaml`: Python updates use the `uv` ecosystem instead of `pip`, which changed only
   `pyproject.toml` and left `uv.lock` behind
