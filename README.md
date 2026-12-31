@@ -66,7 +66,7 @@ Provides `/speak`, `/listen`, `/see` skills and Stop-hook auto-read.
 ## Development
 
 ```bash
-make validate       # lint + type check + test
+make validate       # lint + type check + test + CLI --help
 make quick_validate # lint + type check only
 VERBOSE=1 make test # full pytest output
 ```

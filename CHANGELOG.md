@@ -28,7 +28,8 @@
 ### Fixed
 
 - STT with moonshine: CRLF output no longer gives an empty transcript. Python warnings and two known
-  moonshine-voice messages no longer end up in it. Finished lines are bare text, so other output on stderr,
+  moonshine-voice messages no longer end up in it; those two are repeated on stderr instead, so a short
+  transcript leaves a trace. Finished lines are bare text, so other output on stderr,
   such as from native libraries, is still not filtered (#199)
 - `make` recipes stop at the first failing command (`.SHELLFLAGS := -ec`). Before, `make lint_src` and
   `make lint_tests`, and so `make validate`, passed when only `ruff format --check` failed.

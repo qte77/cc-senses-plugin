@@ -103,6 +103,26 @@ class TestMoonshineEngine:
         result = MoonshineEngine().transcribe(str(tmp_path / "test.wav"))
         assert result == "hello world second line"
 
+    @patch("subprocess.run")
+    def test_transcribe_reports_skipped_messages_on_stderr(
+        self, mock_run: MagicMock, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """A skipped moonshine-voice message leaves a trace on our stderr, so a short transcript is explainable."""
+        stderr = (
+            b"Line started: \n"
+            b"Exception in TranscriberEventListener: boom\n"
+            b"Warning: failed to download alphanumeric spelling model: offline\n"
+            b"hello world\n"
+        )
+        mock_run.return_value = MagicMock(stdout=b"", stderr=stderr, returncode=0)
+        result = MoonshineEngine().transcribe(str(tmp_path / "test.wav"))
+        err = capsys.readouterr().err
+        assert result == "hello world"
+        assert "Exception in TranscriberEventListener: boom" in err
+        assert "Warning: failed to download alphanumeric spelling model: offline" in err
+        assert "Line started:" not in err
+        assert "hello world" not in err
+
     def test_transcribe_leaves_out_stray_stderr_lines(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
