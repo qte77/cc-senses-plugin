@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -92,6 +94,53 @@ class TestMoonshineEngine:
         )
         result = MoonshineEngine().transcribe(str(tmp_path / "test.wav"))
         assert result == "hello world"
+
+    @patch("subprocess.run")
+    def test_transcribe_accepts_crlf_output(self, mock_run: MagicMock, tmp_path: Path) -> None:
+        """A trailing CR is a line ending, not a progress bar (#199)."""
+        stderr = b"\r 50%|#####     |\r100%|##########|\r\nhello world\r\nsecond line\r\n"
+        mock_run.return_value = MagicMock(stdout=b"", stderr=stderr, returncode=0)
+        result = MoonshineEngine().transcribe(str(tmp_path / "test.wav"))
+        assert result == "hello world second line"
+
+    @patch("subprocess.run")
+    def test_transcribe_reports_skipped_messages_on_stderr(
+        self, mock_run: MagicMock, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """A skipped moonshine-voice message leaves a trace on our stderr, so a short transcript is explainable."""
+        stderr = (
+            b"Line started: \n"
+            b"Exception in TranscriberEventListener: boom\n"
+            b"Warning: failed to download alphanumeric spelling model: offline\n"
+            b"hello world\n"
+        )
+        mock_run.return_value = MagicMock(stdout=b"", stderr=stderr, returncode=0)
+        result = MoonshineEngine().transcribe(str(tmp_path / "test.wav"))
+        err = capsys.readouterr().err
+        assert result == "hello world"
+        assert "Exception in TranscriberEventListener: boom" in err
+        assert "Warning: failed to download alphanumeric spelling model: offline" in err
+        assert "Line started:" not in err
+        assert "hello world" not in err
+
+    def test_transcribe_leaves_out_stray_stderr_lines(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """Python warnings and moonshine-voice's own warnings share stderr with the text (#199)."""
+        fake = tmp_path / "moonshine"
+        fake.write_text(
+            f"#!{sys.executable}\n"
+            "import sys, warnings\n"
+            "warnings.warn('old API', UserWarning)\n"
+            "print('Warning: failed to download alphanumeric spelling model: x', file=sys.stderr)\n"
+            "print('Exception in TranscriberEventListener: x', file=sys.stderr)\n"
+            "print('Warning: hot surface', file=sys.stderr)\n",
+            encoding="utf-8",
+        )
+        fake.chmod(0o755)
+        monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+        result = MoonshineEngine().transcribe(str(tmp_path / "test.wav"))
+        assert result == "Warning: hot surface"
 
 
 class TestVoskEngine:

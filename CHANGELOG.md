@@ -11,6 +11,10 @@
 
 ### Changed
 
+- `make validate`, and so CI, also runs `make smoke_cli`, which checks each CLI's `--help` (#199)
+- `make bump_patch`, `bump_minor` and `bump_major` run `uv lock` after the version change and no longer
+  create a commit or tag: review and commit the changed files yourself (#199)
+- `validate.yaml` pins uv to 0.14.0 (#199)
 - `.claude/settings.json` no longer sets `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`:
   with the user-level `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000` it made
   compaction fire at about 100K tokens
@@ -26,6 +30,10 @@
 
 ### Fixed
 
+- STT with moonshine: CRLF output no longer gives an empty transcript. Python warnings and two known
+  moonshine-voice messages no longer end up in it; those two are repeated on stderr instead, so a short
+  transcript leaves a trace. Finished lines are bare text, so other output on stderr,
+  such as from native libraries, is still not filtered (#199)
 - `.claude/settings.json` names the plugin marketplace `qte77-claude-code-plugins`, the `name` in
   qte77/claude-code-plugins' `marketplace.json`. The old name `qte77-claude-code-utils` no longer
   resolves on a fresh machine, so its 10 plugins did not install

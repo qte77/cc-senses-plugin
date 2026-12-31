@@ -83,13 +83,13 @@ setup_user: setup setup_kokoro ## End user minimum: package + best local TTS (no
 	@echo "    make setup_espeak       # minimal TTS fallback (robotic, zero-config)"
 	@echo "    skills/see/SKILL.md     # /see install guide (llama-cpp-python + GGUF models)"
 
-setup_all: setup_dev setup_espeak setup_piper setup_kokoro setup_stt ## Developer happy path: dev tools + all TTS + STT
+setup_all: setup_dev setup_espeak setup_piper setup_kokoro setup_stt ## Developer happy path: dev tools + local TTS engines + STT mic capture
 	@echo ""
 	@echo "✓ cc-senses-plugin ready."
 	@echo "  Try: cc-tts 'hello from claude code'"
 	@echo "  Then in Claude Code: /speak --toggle"
 
-setup_default_all: setup_dev setup_espeak setup_piper setup_kokoro setup_stt ## Kitchen-sink: dev + all TTS + STT + /see (Moondream2 + llama-cpp-python runtime)
+setup_default_all: setup_dev setup_espeak setup_piper setup_kokoro setup_stt ## Kitchen-sink: dev + local TTS engines + STT mic capture + /see (Moondream2 + llama-cpp-python runtime)
 	uv sync --inexact --extra see
 	uv run python -m cc_vlm.setup_models moondream --install-runtime
 	@echo ""
@@ -117,7 +117,7 @@ clean_all: clean clean_models clean_see_artifacts ## Remove venv + caches + mode
 # MARK: VALIDATION
 
 
-validate: lint_src lint_tests type_check test ## Full validation (lint + type + test)
+validate: lint_src lint_tests type_check test smoke_cli ## Full validation (lint + type + test + CLI --help)
 	echo "--- validate: all passed"
 
 quick_validate: lint_src type_check ## Fast validation (lint + type)
@@ -285,14 +285,17 @@ reinstall_plugin: ## Force-reinstall cc-senses-plugin plugin (busts stale cache)
 # MARK: VERSION
 
 
-bump_patch: ## Bump patch version (0.3.0 → 0.3.1)
-	uv run bump-my-version bump patch
+bump_patch: ## Bump patch version (0.3.0 → 0.3.1) and uv.lock; no commit or tag
+	uv run bump-my-version bump patch --no-commit --no-tag
+	uv lock
 
-bump_minor: ## Bump minor version (0.3.0 → 0.4.0)
-	uv run bump-my-version bump minor
+bump_minor: ## Bump minor version (0.3.0 → 0.4.0) and uv.lock; no commit or tag
+	uv run bump-my-version bump minor --no-commit --no-tag
+	uv lock
 
-bump_major: ## Bump major version (0.3.0 → 1.0.0)
-	uv run bump-my-version bump major
+bump_major: ## Bump major version (0.3.0 → 1.0.0) and uv.lock; no commit or tag
+	uv run bump-my-version bump major --no-commit --no-tag
+	uv lock
 
 
 # MARK: HELP
